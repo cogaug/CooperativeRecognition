@@ -47,8 +47,8 @@ public:
 
     sub_heading_ =
       create_subscription<geometry_msgs::msg::QuaternionStamped>(
-        "/heading", 10,
-        std::bind(&ObjectConverterNode::headingCallback, this, std::placeholders::_1));
+      "/heading", 10,
+      std::bind(&ObjectConverterNode::headingCallback, this, std::placeholders::_1));
 
     pub_ = create_publisher<v2x_intf_msg::msg::RecognitionEx>(
       "/v2v/recognition_ex", 10);
@@ -83,10 +83,10 @@ private:
 
   void positionTimer()
   {
-    if (!last_fix_) return;
+    if (!last_fix_) {return;}
     const rclcpp::Time t = now();
     if (last_objects_time_.nanoseconds() > 0 &&
-        (t - last_objects_time_).seconds() < position_after_) return;
+      (t - last_objects_time_).seconds() < position_after_) {return;}
     v2x_intf_msg::msg::RecognitionEx out;
     double ego_deg = 0.0;
     header(out, t, ego_deg);
@@ -115,11 +115,12 @@ private:
       tf2::Quaternion q_ego;
       tf2::fromMsg(last_heading_->quaternion, q_ego);
       ego_deg = std::fmod(tf2::getYaw(q_ego) * 180.0 / M_PI, 360.0);
-      if (ego_deg < 0.0) ego_deg += 360.0;
+      if (ego_deg < 0.0) {ego_deg += 360.0;}
       heading_fresh = (now() - last_heading_time_).seconds() <= heading_timeout_;
     }
     if (!heading_fresh) {
-      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000,
+      RCLCPP_WARN_THROTTLE(
+        get_logger(), *get_clock(), 5000,
         "no valid /heading for %.1f s: vehicle_heading sent as -1", heading_timeout_);
     }
     out.vehicle_heading = heading_fresh ? static_cast<float>(ego_deg) : -1.0f;
@@ -150,8 +151,7 @@ private:
 
   void objectsCallback(const DetectedObjects::SharedPtr msg)
   {
-    if (!last_fix_ || (!last_heading_ && !msg->objects.empty()))
-    {
+    if (!last_fix_ || (!last_heading_ && !msg->objects.empty())) {
       RCLCPP_WARN_THROTTLE(
         get_logger(), *get_clock(), 2000,
         "Waiting for /fix and /heading");
@@ -167,9 +167,8 @@ private:
     double ego_deg = 0.0;
     header(out, rclcpp::Time(msg->header.stamp), ego_deg);
 
-    for (const auto & obj : msg->objects)
-    {
-      if (out.object_data.size() >= 256) break;
+    for (const auto & obj : msg->objects) {
+      if (out.object_data.size() >= 256) {break;}
 
       v2x_intf_msg::msg::Object o;
 
@@ -192,8 +191,7 @@ private:
       obj_deg = std::fmod(std::fmod(obj_deg, 360.0) + 360.0, 360.0);
       o.object_heading = static_cast<float>(obj_deg);
 
-      if (!obj.classification.empty())
-      {
+      if (!obj.classification.empty()) {
         const int label = obj.classification[0].label;
         o.recognition_accuracy =
           static_cast<int32_t>(std::lround(obj.classification[0].probability * 100.0));
@@ -207,9 +205,7 @@ private:
           o.object_class = unknown_class_;
           o.recognition_accuracy = 0;
         }
-      }
-      else
-      {
+      } else {
         o.object_class = unknown_class_;
         o.recognition_accuracy = 0;
       }
