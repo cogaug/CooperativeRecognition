@@ -1,0 +1,3 @@
+[submodule "v2x_intf_msg"]
+	path = v2x_intf_msg
+	url = https://github.com/cogaug/v2x_intf_msg.git
