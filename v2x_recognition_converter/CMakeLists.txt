@@ -16,6 +16,8 @@ find_package(tf2_geometry_msgs REQUIRED)
 find_package(v2x_intf_msg REQUIRED)
 
 add_executable(v2x_recognition_converter_node src/v2x_recognition_converter_node.cpp)
+target_include_directories(v2x_recognition_converter_node PRIVATE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 
 ament_target_dependencies(v2x_recognition_converter_node
   rclcpp
@@ -46,6 +48,21 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_v2x_recognition_converter test/test_v2x_recognition_converter.cpp
+    ENV ROS_DOMAIN_ID=97 ROS_LOCALHOST_ONLY=1
+    TIMEOUT 120)
+  target_include_directories(test_v2x_recognition_converter PRIVATE include)
+  ament_target_dependencies(test_v2x_recognition_converter
+    rclcpp
+    sensor_msgs
+    geometry_msgs
+    autoware_perception_msgs
+    tf2
+    tf2_geometry_msgs
+    v2x_intf_msg
+  )
 endif()
 
 ament_package()
